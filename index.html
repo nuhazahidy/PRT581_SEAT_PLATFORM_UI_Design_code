@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SEAT Platform — Social Engineering Awareness Training</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --purple:#4C45B8;--purple-dark:#3730A3;--purple-light:#EEF2FF;--purple-mid:#818CF8;
+  --teal:#0D9488;--teal-light:#CCFBF1;--teal-dark:#065F52;
+  --amber:#D97706;--amber-light:#FEF3C7;
+  --red:#DC2626;--red-light:#FEE2E2;
+  --gray-50:#F9FAFB;--gray-100:#F3F4F6;--gray-200:#E5E7EB;--gray-300:#D1D5DB;
+  --gray-500:#6B7280;--gray-700:#374151;--gray-900:#111827;
+  --white:#FFFFFF;
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.05);
+  --shadow:0 4px 6px -1px rgba(0,0,0,0.1),0 2px 4px -2px rgba(0,0,0,0.1);
+  --shadow-lg:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -4px rgba(0,0,0,0.1);
+  --radius:12px;--radius-sm:8px;--radius-lg:16px;--radius-full:9999px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--gray-50);color:var(--gray-900);min-height:100vh;}
+
+/* NAV TABS */
+.tab-bar{display:flex;gap:6px;padding:16px 20px 0;background:var(--white);border-bottom:1px solid var(--gray-200);overflow-x:auto;flex-wrap:nowrap;}
+.tab{padding:8px 16px;border-radius:var(--radius-sm) var(--radius-sm) 0 0;font-size:13px;font-weight:500;cursor:pointer;border:1px solid transparent;border-bottom:none;color:var(--gray-500);background:var(--gray-100);white-space:nowrap;transition:all 0.15s;}
+.tab.active{background:var(--white);color:var(--purple);border-color:var(--gray-200);border-bottom-color:var(--white);font-weight:600;}
+.tab:hover:not(.active){background:var(--gray-200);}
+
+/* SCREEN */
+.screen{display:none;padding:0;animation:fadeIn 0.2s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+/* PHONE WRAP */
+.phone-wrap{display:flex;justify-content:center;padding:24px 20px;background:var(--gray-100);}
+.phone{width:100%;max-width:420px;background:var(--white);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);overflow:hidden;min-height:680px;display:flex;flex-direction:column;border:1px solid var(--gray-200);}
+
+/* STATUS BAR */
+.status-bar{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:var(--gray-900);color:var(--white);font-size:11px;font-family:'DM Mono',monospace;}
+
+/* TOP NAV */
+.top-nav{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--gray-100);background:var(--white);}
+.nav-logo{font-size:16px;font-weight:700;color:var(--purple);letter-spacing:-0.5px;}
+.nav-links{display:flex;gap:12px;}
+.nav-link{font-size:12px;color:var(--gray-500);cursor:pointer;font-weight:500;}
+.nav-link:hover{color:var(--purple);}
+
+/* BODY */
+.sbody{padding:16px;flex:1;overflow-y:auto;}
+
+/* BUTTONS */
+.btn{border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;border-radius:var(--radius-sm);transition:all 0.15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.btn-primary{background:var(--purple);color:var(--white);padding:12px 20px;font-size:14px;width:100%;margin-top:8px;}
+.btn-primary:hover{background:var(--purple-dark);}
+.btn-teal{background:var(--teal);color:var(--white);padding:7px 14px;font-size:12px;}
+.btn-teal:hover{background:var(--teal-dark);}
+.btn-outline{background:transparent;border:1.5px solid var(--gray-200);color:var(--gray-700);padding:10px 16px;font-size:13px;flex:1;margin-top:0;}
+.btn-outline:hover{border-color:var(--purple);color:var(--purple);}
+.btn-sm{padding:5px 10px;font-size:11px;}
+.btn-danger{background:var(--red-light);color:var(--red);padding:5px 10px;font-size:11px;}
+
+/* INPUTS */
+.input{width:100%;border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:11px 14px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--gray-900);background:var(--white);outline:none;transition:border-color 0.15s;margin-bottom:10px;}
+.input:focus{border-color:var(--purple);}
+.input-label{font-size:12px;font-weight:600;color:var(--gray-700);margin-bottom:4px;display:block;}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:var(--shadow-sm);}
+.card-title{font-size:13px;font-weight:600;color:var(--gray-900);margin-bottom:4px;}
+.card-sub{font-size:12px;color:var(--gray-500);}
+.card-highlight{border-color:var(--purple);background:var(--purple-light);}
+
+/* STATS */
+.stat-row{display:flex;gap:8px;margin-bottom:12px;}
+.stat-box{flex:1;background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:12px 8px;text-align:center;box-shadow:var(--shadow-sm);}
+.stat-val{font-size:22px;font-weight:700;color:var(--purple);letter-spacing:-1px;}
+.stat-lbl{font-size:10px;color:var(--gray-500);margin-top:2px;font-weight:500;}
+
+/* PROGRESS BAR */
+.progress-bar{height:6px;background:var(--gray-200);border-radius:var(--radius-full);margin:6px 0;overflow:hidden;}
+.progress-fill{height:100%;border-radius:var(--radius-full);background:linear-gradient(90deg,var(--purple),var(--purple-mid));}
+.progress-fill-teal{background:linear-gradient(90deg,var(--teal),#2DD4BF);}
+
+/* PILLS */
+.pill{display:inline-block;padding:3px 10px;border-radius:var(--radius-full);font-size:10px;font-weight:600;letter-spacing:0.3px;}
+.pill-easy{background:var(--teal-light);color:var(--teal-dark);}
+.pill-med{background:var(--amber-light);color:var(--amber);}
+.pill-hard{background:var(--red-light);color:var(--red);}
+.pill-admin{background:var(--purple-light);color:var(--purple);}
+.pill-done{background:#D1FAE5;color:#065F46;}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;}
+.chat-msg{padding:10px 14px;border-radius:var(--radius);font-size:13px;line-height:1.6;max-width:88%;}
+.chat-bot{background:var(--purple-light);color:var(--purple-dark);align-self:flex-start;border-bottom-left-radius:4px;}
+.chat-user{background:var(--teal-light);color:var(--teal-dark);align-self:flex-end;border-bottom-right-radius:4px;text-align:right;}
+.chat-label{font-size:10px;font-weight:600;color:var(--gray-500);margin-bottom:3px;}
+
+/* FEEDBACK */
+.fb-good{background:#D1FAE5;border-left:3px solid #10B981;padding:10px 12px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin-bottom:8px;font-size:12px;color:#064E3B;line-height:1.5;}
+.fb-bad{background:var(--red-light);border-left:3px solid var(--red);padding:10px 12px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin-bottom:8px;font-size:12px;color:#7F1D1D;line-height:1.5;}
+.fb-tip{background:var(--amber-light);border-left:3px solid var(--amber);padding:10px 12px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:12px;color:#78350F;line-height:1.5;}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{background:var(--gray-50);padding:8px;text-align:left;font-weight:600;color:var(--gray-700);border-bottom:1px solid var(--gray-200);}
+.tbl td{padding:8px;border-bottom:1px solid var(--gray-100);color:var(--gray-700);}
+.tbl tr:hover td{background:var(--gray-50);}
+
+/* LEADERBOARD */
+.lb-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--gray-100);}
+.lb-rank{width:28px;font-size:14px;font-weight:700;color:var(--gray-400);text-align:center;}
+.lb-name{flex:1;font-size:13px;font-weight:500;}
+.lb-score{font-size:13px;font-weight:700;color:var(--purple);}
+.lb-you{background:var(--purple-light);border-radius:var(--radius-sm);padding:8px 10px;margin:-2px -4px;}
+
+/* BADGE */
+.badge-grid{display:flex;gap:10px;flex-wrap:wrap;}
+.badge-item{text-align:center;width:56px;}
+.badge-icon{width:48px;height:48px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 4px;border:1px solid var(--gray-200);}
+.badge-name{font-size:9px;color:var(--gray-500);font-weight:500;line-height:1.3;}
+
+/* SECTION TITLE */
+.sec-title{font-size:14px;font-weight:700;color:var(--gray-900);margin-bottom:10px;margin-top:4px;}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--gray-100);margin:12px 0;}
+
+/* SCORE CIRCLE */
+.score-circle{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--purple-mid));display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 4px 14px rgba(76,69,184,0.3);}
+.score-num{font-size:26px;font-weight:700;color:var(--white);letter-spacing:-1px;}
+.score-sub{font-size:10px;color:rgba(255,255,255,0.8);font-weight:500;}
+
+/* SCENARIO ITEM */
+.scenario-item{background:var(--white);border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:border-color 0.15s;}
+.scenario-item:hover{border-color:var(--purple);}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--gray-900);color:var(--white);padding:10px 20px;border-radius:var(--radius-full);font-size:13px;font-weight:500;opacity:0;transition:all 0.3s;pointer-events:none;z-index:999;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* STEP BAR */
+.step-bar{display:flex;align-items:center;gap:4px;margin-bottom:12px;}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--gray-200);}
+.step-dot.done{background:var(--teal);}
+.step-dot.active{background:var(--purple);transform:scale(1.3);}
+.step-lbl{font-size:11px;color:var(--gray-500);margin-left:6px;}
+
+/* LOGIN LOGO */
+.login-logo{width:64px;height:64px;background:linear-gradient(135deg,var(--purple),var(--purple-mid));border-radius:18px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 8px 24px rgba(76,69,184,0.3);}
+.login-title{font-size:22px;font-weight:700;text-align:center;color:var(--gray-900);letter-spacing:-0.5px;}
+.login-sub{font-size:13px;color:var(--gray-500);text-align:center;margin-bottom:28px;}
+
+/* ADMIN STAT */
+.admin-stats{display:flex;gap:8px;margin-bottom:14px;}
+.admin-stat{flex:1;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px;text-align:center;}
+.admin-stat-val{font-size:18px;font-weight:700;color:var(--teal);}
+.admin-stat-lbl{font-size:10px;color:var(--gray-500);margin-top:2px;}
+</style>
+</head>
+<body>
+
+<div class="tab-bar">
+  <div class="tab active" onclick="showScreen('login')">1. Login</div>
+  <div class="tab" onclick="showScreen('dashboard')">2. Dashboard</div>
+  <div class="tab" onclick="showScreen('scenarios')">3. Scenarios</div>
+  <div class="tab" onclick="showScreen('training')">4. Training</div>
+  <div class="tab" onclick="showScreen('feedback')">5. Feedback</div>
+  <div class="tab" onclick="showScreen('leaderboard')">6. Leaderboard</div>
+  <div class="tab" onclick="showScreen('admin')">7. Admin Panel</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- SCREEN 1: LOGIN -->
+<div id="screen-login" class="screen active">
+<div class="phone-wrap"><div class="phone">
+  <div class="status-bar"><span>9:41</span><span>CDU WiFi ▪ 100%</span></div>
+  <div class="sbody" style="display:flex;flex-direction:column;justify-content:center;padding:32px 24px;">
+    <div class="login-logo">🛡</div>
+    <div class="login-title">SEAT Platform</div>
+    <div class="login-sub">Social Engineering Awareness Training</div>
+    <label class="input-label">Email address</label>
+    <input class="input" type="email" placeholder="student@cdu.edu.au"/>
+    <label class="input-label">Password</label>
+    <input class="input" type="password" placeholder="••••••••"/>
+    <button class="btn btn-primary" onclick="go('dashboard');toast('Welcome back, Nuha!')">Sign in →</button>
+    <button class="btn btn-outline" style="margin-top:8px;width:100%;" onclick="toast('Registration form opened')">Create account</button>
+    <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--gray-500);cursor:pointer;" onclick="toast('Reset link sent to your email')">Forgot password?</div>
+    <div class="divider"></div>
+    <div style="font-size:11px;color:var(--gray-400);text-align:center;">By signing in you agree to our Terms of Use and Privacy Policy</div>
+  </div>
+</div></div>
+</div>
+
+<!-- SCREEN 2: DASHBOARD -->
+<div id="screen-dashboard" class="screen">
+<div class="phone-wrap"><div class="phone">
+  <div class="status-bar"><span>9:43</span><span>CDU WiFi ▪ 98%</span></div>
+  <div class="top-nav">
+    <span class="nav-logo">🛡 SEAT</span>
+    <div class="nav-links">
+      <span class="nav-link" onclick="go('scenarios')">Scenarios</span>
+      <span class="nav-link" onclick="go('leaderboard')">Board</span>
+      <span class="nav-link" onclick="go('login');toast('Signed out')">Sign out</span>
+    </div>
+  </div>
+  <div class="sbody">
+    <div style="margin-bottom:14px;">
+      <div style="font-size:18px;font-weight:700;color:var(--gray-900);">Good morning, Nuha 👋</div>
+      <div style="font-size:12px;color:var(--gray-500);">Continue your training — 4 scenarios remaining</div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-val">1240</div><div class="stat-lbl">Total score</div></div>
+      <div class="stat-box"><div class="stat-val">8</div><div class="stat-lbl">Completed</div></div>
+      <div class="stat-box"><div class="stat-val">3</div><div class="stat-lbl">Badges</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Overall progress</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:65%"></div></div>
+      <div style="display:flex;justify-content:space-between;"><span class="card-sub">8 of 12 completed</span><span class="card-sub" style="color:var(--purple);font-weight:600;">65%</span></div>
+    </div>
+    <div class="card card-highlight" style="cursor:pointer;" onclick="go('training')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div style="font-size:10px;font-weight:600;color:var(--purple);margin-bottom:4px;">RECOMMENDED NEXT</div>
+          <div class="card-title">Pretexting — IT Support</div>
+          <div class="card-sub" style="margin-bottom:6px;">Caller pretends to be tech support</div>
+          <span class="pill pill-med">Intermediate</span>
+        </div>
+        <button class="btn btn-teal" onclick="go('training')">Start →</button>
+      </div>
+    </div>
+    <div class="sec-title">Recent badges earned</div>
+    <div class="badge-grid">
+      <div class="badge-item"><div class="badge-icon" style="background:#EDE9FE;">🛡</div><div class="badge-name">Defender</div></div>
+      <div class="badge-item"><div class="badge-icon" style="background:#D1FAE5;">🎯</div><div class="badge-name">Sharp Eye</div></div>
+      <div class="badge-item"><div class="badge-icon" style="background:#FEF3C7;">⭐</div><div class="badge-name">First Win</div></div>
+    </div>
+  </div>
+</div></div>
+</div>
+
+<!-- SCREEN 3: SCENARIOS -->
+<div id="screen-scenarios" class="screen">
+<div class="phone-wrap"><div class="phone">
+  <div class="status-bar"><span>9:45</span><span>CDU WiFi ▪ 97%</span></div>
+  <div class="top-nav">
+    <span class="nav-logo">🛡 SEAT</span>
+    <span class="nav-link" onclick="go('dashboard')">← Back</span>
+  </div>
+  <div class="sbody">
+    <div class="sec-title">Choose a training scenario</div>
+    <div style="font-size:12px;color:var(--gray-500);margin-bottom:14px;">12 scenarios available — 8 completed</div>
+
+    <div class="scenario-item" onclick="toast('Already completed — view feedback?')">
+      <div><div class="card-title">Phishing email attack</div><div class="card-sub" style="margin-bottom:4px;">Identify a fake IT support email</div><span class="pill pill-easy">Beginner</span></div>
+      <span class="pill pill-done">✓ Done</span>
+    </div>
+    <div class="scenario-item" onclick="go('training')">
+      <div><div class="card-title">Pretexting — IT Support</div><div class="card-sub" style="margin-bottom:4px;">Caller pretends to be tech support</div><span class="pill pill-med">Intermediate</span></div>
+      <button class="btn btn-teal btn-sm">Start</button>
+    </div>
+    <div class="scenario-item" onclick="go('training')">
+      <div><div class="card-title">USB baiting attack</div><div class="card-sub" style="margin-bottom:4px;">Found USB in car park — what to do?</div><span class="pill pill-med">Intermediate</span></div>
+      <button class="btn btn-teal btn-sm">Start</button>
+    </div>
+    <div class="scenario-item" onclick="go('training')">
+      <div><div class="card-title">CEO fraud email</div><div class="card-sub" style="margin-bottom:4px;">Urgent wire transfer request from CEO</div><span class="pill pill-hard">Advanced</span></div>
+      <button class="btn btn-teal btn-sm">Start</button>
+    </div>
+    <div class="scenario-item" onclick="go('training')">
+      <div><div class="card-title">Vishing phone call</div><div class="card-sub" style="margin-bottom:4px;">Bank impersonation scam call</div><span class="pill pill-hard">Advanced</span></div>
+      <button class="btn btn-teal btn-sm">Start</button>
+    </div>
+    <div class="scenario-item" onclick="go('training')">
+      <div><div class="card-title">Tailgating simulation</div><div class="card-sub" style="margin-bottom:4px;">Physical access breach attempt</div><span class="pill pill-hard">Advanced</span></div>
+      <button class="btn btn-teal btn-sm">Start</button>
+    </div>
+  </div>
+</div></div>
+</div>
+
+<!-- SCREEN 4: TRAINING -->
+<div id="screen-training" class="screen">
+<div class="phone-wrap"><div class="phone">
+  <div class="status-bar"><span>9:47</span><span>CDU WiFi ▪ 96%</span></div>
+  <div class="top-nav">
+    <span class="nav-logo">Training</span>
+    <span class="nav-link" onclick="go('scenarios');toast('Scenario exited')">Exit ✕</span>
+  </div>
+  <div class="sbody">
+    <div class="card" style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div class="card-title">Phishing email attack</div><span class="pill pill-easy">Beginner</span></div>
+        <div style="font-size:11px;color:var(--gray-500);font-weight:600;">Step 2 / 4</div>
+      </div>
+    </div>
+    <div class="step-bar">
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+      <span class="step-lbl">Step 2 of 4</span>
+    </div>
+    <div class="chat-wrap">
+      <div>
+        <div class="chat-label">🤖 IT Support Bot</div>
+        <div class="chat-msg chat-bot">Hello, this is IT Support. We have detected unusual login activity on your account. Your account will be locked in 10 minutes unless you confirm your current password immediately.</div>
+      </div>
+      <div style="align-self:flex-end;">
+        <div class="chat-label" style="text-align:right;">You 👤</div>
+        <div class="chat-msg chat-user">I will not share my password. I will contact IT directly to verify this request through official channels.</div>
+      </div>
+      <div>
+        <div class="chat-label">🤖 IT Support Bot</div>
+        <div class="chat-msg chat-bot">This is extremely urgent! Our system shows your account is actively being compromised right now. Are you sure you want to risk permanent data loss?</div>
+      </div>
+    </div>
+    <label class="input-label">Your response</label>
+    <input class="input" placeholder="Type your response here..." id="chat-input"/>
+    <button class="btn btn-primary" onclick="go('feedback');toast('Response submitted!')">Send response →</button>
+    <div style="font-size:11px;color:var(--gray-400);text-align:center;margin-top:8px;">⚠️ This is a training simulation for educational purposes only</div>
+  </div>
+</div></div>
+</div>
+
+<!-- SCREEN 5: FEEDBACK -->
+<div id="screen-feedback" class="screen">
+<div class="phone-wrap"><div class="phone">
+  <div class="status-bar"><span>9:50</span><span>CDU WiFi ▪ 95%</span></div>
+  <div class="top-nav">
+    <span class="nav-logo">Feedback</span>
+    <span class="nav-link" onclick="go('dashboard')">Home</span>
+  </div>
+  <div class="sbody">
+    <div style="text-align:center;margin-bottom:16px;">
+      <div style="font-size:28px;margin-bottom:8px;">🎉</div>
+      <div class="score-circle"><div class="score-num">85</div><div class="score-sub">out of 100</div></div>
+      <div style="font-size:16px;font-weight:700;color:var(--gray-900);">Great performance!</div>
+      <div style="font-size:12px;color:var(--gray-500);margin-top:4px;">Phishing email attack — Beginner</div>
+    </div>
+    <div class="progress-bar" style="margin-bottom:16px;"><div class="progress-fill progress-fill-teal" style="width:85%"></div></div>
+    <div class="sec-title">✅ What you did well</div>
+    <div class="fb-good">You correctly refused to share your password and stated you would verify the request through official channels. This is exactly the right response to a phishing attempt.</div>
+    <div class="sec-title">⚠️ What to improve</div>
+    <div class="fb-bad">You could have also immediately reported the suspicious message to your security team and documented the attempt for investigation.</div>
+    <div class="sec-title">💡 Real-world tip</div>
+    <div class="fb-tip">Legitimate IT departments never ask for your password via chat or email. Always verify requests by calling the IT helpdesk directly using the number from the official company directory — never the number provided in the suspicious message.</div>
+    <div class="divider"></div>
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button class="btn btn-outline" onclick="go('scenarios')">More scenarios</button>
+      <button class="btn btn-primary" style="flex:1;margin-top:0;" onclick="go('leaderboard')">View leaderboard →</button>
+    </div>
+  </div>
+</div></div>
+</div>
+
+<!-- SCREEN 6: LEADERBOARD -->
+<div id="screen-leaderboard" class="screen">
+<div class="phone-wrap"><div class="phone">
+  <div class="status-bar"><span>9:52</span><span>CDU WiFi ▪ 94%</span></div>
+  <div class="top-nav">
+    <span class="nav-logo">🏆 Leaderboard</span>
+    <span class="nav-link" onclick="go('dashboard')">← Back</span>
+  </div>
+  <div class="sbody">
+    <div class="sec-title">Top 5 this week</div>
+    <div class="lb-row"><div class="lb-rank">🥇</div><div class="lb-name">Udoy</div><div style="margin-right:6px;"><span class="pill pill-done">12/12</span></div><div class="lb-score">2200 pts</div></div>
+    <div class="lb-row"><div class="lb-rank">🥈</div><div class="lb-name">Sharika</div><div style="margin-right:6px;"><span class="pill pill-easy">10/12</span></div><div class="lb-score">1840 pts</div></div>
+    <div class="lb-row lb-you"><div class="lb-rank">🥉</div><div class="lb-name" style="font-weight:700;color:var(--purple);">Nuha (You)</div><div style="margin-right:6px;"><span class="pill pill-med">8/12</span></div><div class="lb-score">1240 pts</div></div>
+    <div class="lb-row"><div class="lb-rank" style="font-size:13px;font-weight:600;">4</div><div class="lb-name">Naima</div><div style="margin-right:6px;"><span class="pill pill-med">6/12</span></div><div class="lb-score">980 pts</div></div>
+    <div class="lb-row"><div class="lb-rank" style="font-size:13px;font-weight:600;">5</div><div class="lb-name">Tanisha</div><div style="margin-right:6px;"><span class="pill pill-hard">3/12</span></div><div class="lb-score">440 pts</div></div>
+    <div class="divider"></div>
+    <div class="sec-title">Your badges</div>
+    <div class="badge-grid">
+      <div class="badge-item"><div class="badge-icon" style="background:#EDE9FE;">🛡</div><div class="badge-name">Defender</div></div>
+      <div class="badge-item"><div class="badge-icon" style="background:#D1FAE5;">🎯</div><div class="badge-name">Sharp Eye</div></div>
+      <div class="badge-item"><div class="badge-icon" style="background:#FEF3C7;">⭐</div><div class="badge-name">First Win</div></div>
+      <div class="badge-item"><div class="badge-icon" style="background:var(--gray-100);">🔒</div><div class="badge-name">Locked</div></div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:16px;" onclick="go('scenarios')">Continue training →</button>
+  </div>
+</div></div>
+</div>
+
+<!-- SCREEN 7: ADMIN -->
+<div id="screen-admin" class="screen">
+<div class="phone-wrap"><div class="phone">
+  <div class="status-bar"><span>9:55</span><span>CDU WiFi ▪ 93%</span></div>
+  <div class="top-nav">
+    <span class="nav-logo" style="color:var(--teal);">🛡 Admin</span>
+    <span class="pill pill-admin">Admin role</span>
+  </div>
+  <div class="sbody">
+    <div class="admin-stats">
+      <div class="admin-stat"><div class="admin-stat-val">5</div><div class="admin-stat-lbl">Total users</div></div>
+      <div class="admin-stat"><div class="admin-stat-val">39</div><div class="admin-stat-lbl">Sessions</div></div>
+      <div class="admin-stat"><div class="admin-stat-val">72%</div><div class="admin-stat-lbl">Completion</div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div class="sec-title" style="margin-bottom:0;">User progress</div>
+      <button class="btn btn-teal btn-sm" onclick="toast('Report exported as CSV!')">Export CSV</button>
+    </div>
+    <table class="tbl">
+      <thead><tr><th>User</th><th>Done</th><th>Score</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>Udoy</td><td><span class="pill pill-done">12/12</span></td><td style="font-weight:600;color:var(--purple);">2200</td><td><span style="color:var(--teal);cursor:pointer;font-weight:600;" onclick="toast('Viewing Udoy profile')">View</span></td></tr>
+        <tr><td>Sharika</td><td><span class="pill pill-easy">10/12</span></td><td style="font-weight:600;color:var(--purple);">1840</td><td><span style="color:var(--teal);cursor:pointer;font-weight:600;" onclick="toast('Viewing Sharika profile')">View</span></td></tr>
+        <tr><td>Nuha</td><td><span class="pill pill-med">8/12</span></td><td style="font-weight:600;color:var(--purple);">1240</td><td><span style="color:var(--teal);cursor:pointer;font-weight:600;" onclick="toast('Viewing Nuha profile')">View</span></td></tr>
+        <tr><td>Naima</td><td><span class="pill pill-med">6/12</span></td><td style="font-weight:600;color:var(--purple);">980</td><td><span style="color:var(--purple);cursor:pointer;font-weight:600;" onclick="toast('Reminder sent to Naima!')">Remind</span></td></tr>
+        <tr><td>Tanisha</td><td><span class="pill pill-hard">3/12</span></td><td style="font-weight:600;color:var(--purple);">440</td><td><span style="color:var(--purple);cursor:pointer;font-weight:600;" onclick="toast('Reminder sent to Tanisha!')">Remind</span></td></tr>
+      </tbody>
+    </table>
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div class="sec-title" style="margin-bottom:0;">Scenarios</div>
+      <button class="btn btn-teal btn-sm" onclick="toast('New scenario editor opened!')">+ Add new</button>
+    </div>
+    <div class="scenario-item">
+      <div><div class="card-title">Phishing email attack</div><span class="pill pill-easy">Beginner</span></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-teal btn-sm" onclick="toast('Editing scenario...')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="toast('Delete cancelled for safety')">Delete</button>
+      </div>
+    </div>
+    <div class="scenario-item">
+      <div><div class="card-title">Pretexting — IT Support</div><span class="pill pill-med">Intermediate</span></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-teal btn-sm" onclick="toast('Editing scenario...')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="toast('Delete cancelled for safety')">Delete</button>
+      </div>
+    </div>
+    <div class="scenario-item">
+      <div><div class="card-title">CEO fraud email</div><span class="pill pill-hard">Advanced</span></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-teal btn-sm" onclick="toast('Editing scenario...')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="toast('Delete cancelled for safety')">Delete</button>
+      </div>
+    </div>
+  </div>
+</div></div>
+</div>
+
+<script>
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  const tabs=['login','dashboard','scenarios','training','feedback','leaderboard','admin'];
+  const idx=tabs.indexOf(id);
+  if(idx>=0) document.querySelectorAll('.tab')[idx].classList.add('active');
+  window.scrollTo(0,0);
+}
+function go(id){showScreen(id);}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),2500);
+}
+</script>
+</body>
+</html>
